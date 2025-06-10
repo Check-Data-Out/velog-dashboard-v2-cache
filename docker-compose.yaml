@@ -1,0 +1,207 @@
+services:
+  # Redis Main Instance (경량화)
+  redis-main:
+    image: redis:7.4-alpine
+    container_name: redis-main
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./data/redis-main:/data
+      - ./config/redis-main.conf:/usr/local/etc/redis/redis.conf:ro
+    command: >
+      redis-server /usr/local/etc/redis/redis.conf
+      --requirepass "${REDIS_PASSWORD}"
+    networks:
+      - redis-net
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD", "sh", "-c", "redis-cli -a $$REDIS_PASSWORD ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 2
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    user: "999:999"
+    deploy:
+      resources:
+        limits:
+          memory: 400M
+          cpus: '0.4'
+        reservations:
+          memory: 200M
+          cpus: '0.2'
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  # Redis Sub Instance (경량화)
+  redis-sub:
+    image: redis:7.4-alpine
+    container_name: redis-sub
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+    volumes:
+      - ./data/redis-sub:/data
+      - ./config/redis-sub.conf:/usr/local/etc/redis/redis.conf:ro
+    command: >
+      redis-server /usr/local/etc/redis/redis.conf
+      --requirepass "${REDIS_PASSWORD}"
+      --masterauth "${REDIS_PASSWORD}"
+    depends_on:
+      redis-main:
+        condition: service_healthy
+    networks:
+      - redis-net
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD", "sh", "-c", "redis-cli -a $$REDIS_PASSWORD ping"]
+      interval: 30s
+      timeout: 3s
+      retries: 2
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+    user: "999:999"
+    deploy:
+      resources:
+        limits:
+          memory: 400M
+          cpus: '0.4'
+        reservations:
+          memory: 200M
+          cpus: '0.2'
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  # Prometheus (최소 설정)
+  prometheus:
+    image: prom/prometheus:v3.3.0
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./data/prometheus:/prometheus
+      - ./config/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=7d'
+      - '--storage.tsdb.retention.size=2GB'
+      - '--web.enable-lifecycle'
+      - '--storage.tsdb.wal-compression'
+      - '--storage.tsdb.min-block-duration=2h'
+      - '--storage.tsdb.max-block-duration=4h'
+      - '--query.max-concurrency=2'
+      - '--query.max-samples=1000000'
+    networks:
+      - redis-net
+    user: "nobody:nobody"
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 300M
+          cpus: '0.6'
+        reservations:
+          memory: 200M
+          cpus: '0.3'
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2" 
+    depends_on:
+      - redis-exporter-main
+      - redis-exporter-sub
+
+  # Redis Exporter for Main Instance
+  redis-exporter-main:
+    image: oliver006/redis_exporter:v1.72.1
+    container_name: redis-exporter-main
+    restart: unless-stopped
+    ports:
+      - "9121:9121"
+    environment:
+      - REDIS_ADDR=redis://redis-main:6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_EXPORTER_LOG_FORMAT=txt
+      - REDIS_EXPORTER_DEBUG=false
+      - REDIS_EXPORTER_CHECK_KEYS=""
+      - REDIS_EXPORTER_CHECK_KEY_GROUPS=""
+      - REDIS_EXPORTER_INCL_SYSTEM_METRICS=false
+      - REDIS_EXPORTER_SKIP_TLS_VERIFICATION=true
+    networks:
+      - redis-net
+    depends_on:
+      redis-main:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    user: "59000:59000"
+    deploy:
+      resources:
+        limits:
+          memory: 80M
+          cpus: '0.15'
+        reservations:
+          memory: 50M
+          cpus: '0.05'
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "3m"
+        max-file: "2"
+
+  # Redis Exporter for Sub Instance
+  redis-exporter-sub:
+    image: oliver006/redis_exporter:v1.72.1
+    container_name: redis-exporter-sub
+    restart: unless-stopped
+    ports:
+      - "9122:9121"
+    environment:
+      - REDIS_ADDR=redis://redis-sub:6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_EXPORTER_LOG_FORMAT=txt
+      - REDIS_EXPORTER_DEBUG=false
+      - REDIS_EXPORTER_CHECK_KEYS=""
+      - REDIS_EXPORTER_CHECK_KEY_GROUPS=""
+      - REDIS_EXPORTER_INCL_SYSTEM_METRICS=false
+      - REDIS_EXPORTER_SKIP_TLS_VERIFICATION=true
+    networks:
+      - redis-net
+    depends_on:
+      redis-sub:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    user: "59000:59000"
+    deploy:
+      resources:
+        limits:
+          memory: 80M
+          cpus: '0.15'
+        reservations:
+          memory: 50M
+          cpus: '0.05'
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "3m"
+        max-file: "2"
+
+networks:
+  redis-net:
+    driver: bridge
