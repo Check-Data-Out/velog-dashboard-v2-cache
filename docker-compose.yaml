@@ -24,7 +24,6 @@ services:
       start_period: 10s
     security_opt:
       - no-new-privileges:true
-    user: "999:999"
     deploy:
       resources:
         limits:
@@ -68,7 +67,6 @@ services:
       start_period: 10s
     security_opt:
       - no-new-privileges:true
-    user: "999:999"
     deploy:
       resources:
         limits:
