@@ -83,49 +83,6 @@ services:
         max-size: "5m"
         max-file: "2"
 
-  # Prometheus (최소 설정)
-  prometheus:
-    image: prom/prometheus:v3.3.0
-    container_name: prometheus
-    restart: unless-stopped
-    ports:
-      - "9090:9090"
-    volumes:
-      - ./data/prometheus:/prometheus
-      - ./config/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
-    command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--storage.tsdb.retention.time=7d'
-      - '--storage.tsdb.retention.size=2GB'
-      - '--web.enable-lifecycle'
-      - '--storage.tsdb.wal-compression'
-      - '--storage.tsdb.min-block-duration=2h'
-      - '--storage.tsdb.max-block-duration=4h'
-      - '--query.max-concurrency=2'
-      - '--query.max-samples=1000000'
-    networks:
-      - redis-net
-    user: "nobody:nobody"
-    security_opt:
-      - no-new-privileges:true
-    deploy:
-      resources:
-        limits:
-          memory: 300M
-          cpus: '0.6'
-        reservations:
-          memory: 200M
-          cpus: '0.3'
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "5m"
-        max-file: "2" 
-    depends_on:
-      - redis-exporter-main
-      - redis-exporter-sub
-
   # Redis Exporter for Main Instance
   redis-exporter-main:
     image: oliver006/redis_exporter:v1.72.1
