@@ -1,6 +1,6 @@
 # Velog Dashboard V2 - 캐시 전용 서버 레포
 
-> velog dashboard v2 를 위한 cache only 서버의 배포 버전 관리 레포
+> velog dashboard v2 를 위한 cache only 서버의 배포 버전 관리 레포 <br />
 > Redis Main-Sub 복제 세팅 환경, Docker & Shell script
 
 ## 프로젝트 구조
@@ -155,7 +155,7 @@ python examples/test.py
 
 - 컨테이너 상태 확인
 - Redis 연결 테스트
-- Master-Slave 복제 상태 확인
+- Main-Sub 복제 상태 확인
 - 기본 캐싱 동작 (SET/GET)
 - 데이터 동기화 테스트
 - TTL(만료시간) 테스트
@@ -171,7 +171,7 @@ python examples/test.py
 - TTL 설정 및 확인
 - 카운터 증가 테스트
 - 한글 데이터 처리 테스트
-- Master-Slave 데이터 동기화 확인
+- Main-Sub 데이터 동기화 확인
 
 ## Python 클라이언트 사용법
 
