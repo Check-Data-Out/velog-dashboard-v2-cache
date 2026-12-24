@@ -13,7 +13,7 @@ def test_no_library():
     print("=" * 50)
 
     # .env에서 비밀번호 읽기 (간단 버전)
-    password = "RedisPass2024!@#"
+    password = "your_redis_password"
     # try:
     #     with open(".env", "r") as f:
     #         for line in f:
