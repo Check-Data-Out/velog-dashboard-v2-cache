@@ -176,6 +176,8 @@ python examples/test.py
 
 ## Python 클라이언트 사용법
 
+아래 예시의 `your_redis_password`는 `.env`의 `REDIS_PASSWORD`에 정한 값으로 바꿔 씁니다.
+
 ### 기본 사용
 
 ```python
