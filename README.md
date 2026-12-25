@@ -146,7 +146,8 @@ chmod +x test.sh
 ### 2. Python 테스트
 
 ```bash
-# Python 테스트 실행
+# Python 테스트 실행 (.env의 REDIS_PASSWORD를 환경 변수로 넘김)
+set -a; source .env; set +a
 python examples/test.py
 ```
 
