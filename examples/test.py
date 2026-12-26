@@ -12,16 +12,8 @@ def test_no_library():
     """라이브러리 없이 Redis 테스트"""
     print("=" * 50)
 
-    # .env에서 비밀번호 읽기 (간단 버전)
-    password = "RedisPass2024!@#"
-    # try:
-    #     with open(".env", "r") as f:
-    #         for line in f:
-    #             if line.startswith("REDIS_PASSWORD="):
-    #                 password = line.split("=", 1)[1].strip()
-    #                 break
-    # except:
-    #     pass
+    # 환경 변수에서 비밀번호 읽기 (.env의 REDIS_PASSWORD와 같은 값)
+    password = os.environ.get("REDIS_PASSWORD", "your_redis_password")
 
     # Redis 연결
     main_redis = SimpleRedis("localhost", 6379, password)

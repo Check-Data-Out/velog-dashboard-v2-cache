@@ -1,5 +1,7 @@
 # Velog Dashboard V2 - 캐시 전용 서버 레포
 
+> **Velog Dashboard의 서비스 종료 시각은 2026년 12월 31일 밤 11시입니다.** 이 저장소의 코드는 기록으로 남겨 둡니다.
+
 > velog dashboard v2 를 위한 cache only 서버의 배포 버전 관리 레포 <br />
 > Redis Main-Sub 복제 세팅 환경, Docker & Shell script
 
@@ -72,11 +74,10 @@ replica-read-only yes
 
 ## 환경 변수
 
-프로젝트 루트에 `.env` 파일을 생성 필수
-해당 값은 notion 또는 slack 에서 찾아주세요! 
+프로젝트 루트에 `.env` 파일을 만들고 사용할 비밀번호를 직접 정해 넣어 주세요.
 
 ```bash
-REDIS_PASSWORD=redis-pwd
+REDIS_PASSWORD=your_redis_password
 ```
 
 ## 실행 방법
@@ -145,7 +146,8 @@ chmod +x test.sh
 ### 2. Python 테스트
 
 ```bash
-# Python 테스트 실행
+# Python 테스트 실행 (.env의 REDIS_PASSWORD를 환경 변수로 넘김)
+set -a; source .env; set +a
 python examples/test.py
 ```
 
@@ -175,13 +177,15 @@ python examples/test.py
 
 ## Python 클라이언트 사용법
 
+아래 예시의 `your_redis_password`는 `.env`의 `REDIS_PASSWORD`에 정한 값으로 바꿔 씁니다.
+
 ### 기본 사용
 
 ```python
 from examples.client import SimpleRedis
 
 # Redis 연결
-redis_client = SimpleRedis("localhost", 6379, "RedisPass2024!@#")
+redis_client = SimpleRedis("localhost", 6379, "your_redis_password")
 
 # 데이터 저장/조회
 redis_client.set("key", "value")
@@ -201,10 +205,10 @@ redis_client.close()
 
 ```bash
 # Master 서버 접근
-docker exec -it redis-main redis-cli -a RedisPass2024!@#
+docker exec -it redis-main redis-cli -a your_redis_password
 
 # Slave 서버 접근
-docker exec -it redis-sub redis-cli -a RedisPass2024!@#
+docker exec -it redis-sub redis-cli -a your_redis_password
 
 # 복제 상태 확인
 INFO replication
